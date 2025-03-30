@@ -69,31 +69,38 @@ fi
 sysctl -p /etc/sysctl.conf
 
 echo 'Configuring iptables...'
-echo 'NAT for OpenVPN clients'
+echo 'NAT for trusted openvpn clients'
 echo "iptables -t nat -A POSTROUTING -s $TRUST_SUB -o eth0 -j MASQUERADE"
 iptables -t nat -C POSTROUTING -s $TRUST_SUB -o eth0 -j MASQUERADE 2>/dev/null|| {
-    iptables -t nat -A POSTROUTING -s $TRUST_SUB -o eth0 -j MASQUERADE
+  iptables -t nat -A POSTROUTING -s $TRUST_SUB -o eth0 -j MASQUERADE
 }
-echo "iptables -t nat -A POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE"
-iptables -t nat -C POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE 2>/dev/null|| {
-    iptables -t nat -A POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE
-}
+if [[ -z "${EXT_DENY_INET}" ]] || [[ "${EXT_DENY_INET}" = "false" ]]; then
+  echo 'NAT for external openvpn clients'
+  echo "iptables -t nat -A POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE"
+    iptables -t nat -C POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE 2>/dev/null|| {
+      iptables -t nat -A POSTROUTING -s $GUEST_SUB -o eth0 -j MASQUERADE
+    }
+  INET_STRING=" (Internet still available)"
+fi
+
 
 echo 'Blocking ICMP for external clients'
 echo "iptables -A FORWARD -p icmp -j DROP --icmp-type echo-request -s $GUEST_SUB"
 iptables -C FORWARD -p icmp -j DROP --icmp-type echo-request -s $GUEST_SUB 2>/dev/null|| {
-    iptables -A FORWARD -p icmp -j DROP --icmp-type echo-request -s $GUEST_SUB
+  iptables -A FORWARD -p icmp -j DROP --icmp-type echo-request -s $GUEST_SUB
 }
 echo "iptables -A FORWARD -p icmp -j DROP --icmp-type echo-reply -s $GUEST_SUB"
 iptables -C FORWARD -p icmp -j DROP --icmp-type echo-reply -s $GUEST_SUB 2>/dev/null|| {
-    iptables -A FORWARD -p icmp -j DROP --icmp-type echo-reply -s $GUEST_SUB 
+  iptables -A FORWARD -p icmp -j DROP --icmp-type echo-reply -s $GUEST_SUB 
 }
 
-echo 'Blocking internal home subnet to access from external openvpn clients (Internet still available)'
-echo "iptables -A FORWARD -s $GUEST_SUB -d $HOME_SUB -j DROP"
-iptables -C FORWARD -s $GUEST_SUB -d $HOME_SUB -j DROP 2>/dev/null|| {
+if [[ ! -z "${EXT_DENY_HOME_NW}" ]] && [[ "${EXT_DENY_HOME_NW}" = "true" ]]; then
+  echo "Blocking internal home subnet to access from external openvpn clients${INET_STRING}"
+  echo "iptables -A FORWARD -s $GUEST_SUB -d $HOME_SUB -j DROP"
+  iptables -C FORWARD -s $GUEST_SUB -d $HOME_SUB -j DROP 2>/dev/null|| {
     iptables -A FORWARD -s $GUEST_SUB -d $HOME_SUB -j DROP
-}
+  }
+fi
 
 
 if [[ ! -s fw-rules.sh ]]; then
