@@ -1,0 +1,7 @@
+openvpn-server (fork)
+
+This project is a fork of d3vilh/openvpn-server (https://github.com/d3vilh/openvpn-server) and is distributed under the
+MIT License, see the LICENSE file. The original copyright notice in LICENSE must be kept in copies and derivative works.
+
+Third-party software included in the container image is distributed under its own licences: OpenVPN (GPL-2.0 with the
+OpenSSL exception), EasyRSA (GPL-2.0), oath-toolkit and Alpine Linux packages.

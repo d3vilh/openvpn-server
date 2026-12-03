@@ -6,7 +6,7 @@ services:
        container_name: openvpn
        # If you want to build your own image with docker-compose, uncomment the next line, comment the "image:" line and run "docker-compose build" following by "docker-compose up -d"
        # build: .
-       image: d3vilh/openvpn-server:latest
+       image: local/openvpn-server:1.0.0   # build it first with ./build-image.sh
        privileged: true
        ports: 
           - "1194:1194/udp"   # openvpn UDP port

@@ -1,12 +1,15 @@
-# Start from Alpine base image
-FROM alpine
-LABEL maintainer="Mr.Philipp <d3vilh@github.com>"
-LABEL version="0.5.5"
+# Start from a pinned Alpine release (not "latest"), so rebuilds are repeatable
+FROM alpine:3.24
+LABEL maintainer="dubey-omprakash"
+LABEL version="1.0.0"
+LABEL org.opencontainers.image.source="https://github.com/dubey-omprakash/openvpn-server"
+LABEL org.opencontainers.image.description="OpenVPN 2.7 server with EasyRSA, 2FA (oathtool) and OpenVPN UI support"
 
 # Set the working directory to /opt/app
 WORKDIR /opt/app
 
-RUN apk --no-cache --no-progress upgrade && apk --no-cache --no-progress add bash bind-tools oath-toolkit-oathtool curl ip6tables iptables openvpn easy-rsa
+# openvpn is held to the 2.7 series on purpose; remove the "~=2.7" constraint only after testing a newer series
+RUN apk --no-cache --no-progress upgrade && apk --no-cache --no-progress add bash bind-tools oath-toolkit-oathtool curl ip6tables iptables "openvpn~=2.7" easy-rsa
 
 #Install Latest RasyRSA Version
 RUN chmod 755 /usr/share/easy-rsa/*
